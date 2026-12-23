@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Giraffe AI Video Translator",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "AI-powered YouTube & Shorts subtitle translation, searchable transcript, and real-time voice dubbing.",
+    "description": "Extension description"
+  }
+}

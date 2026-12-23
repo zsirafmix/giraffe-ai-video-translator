@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+:root {
+  --giraffe-bg: #111214;
+  --giraffe-surface: #1b1d21;
+  --giraffe-surface-hover: #25282e;
+  --giraffe-border: #2e323a;
+  --giraffe-text: #f3f4f6;
+  --giraffe-text-muted: #9ca3af;
+  --giraffe-accent: #e53935;
+  --giraffe-accent-hover: #d32f2f;
+}
+
+.giraffe-light {
+  --giraffe-bg: #ffffff;
+  --giraffe-surface: #f4f5f7;
+  --giraffe-surface-hover: #e8eaee;
+  --giraffe-border: #d1d5db;
+  --giraffe-text: #111827;
+  --giraffe-text-muted: #4b5563;
+  --giraffe-accent: #d32f2f;
+  --giraffe-accent-hover: #b71c1c;
+}

@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Giraffe AI Video Translator",
+    "description": "Kiegészítő neve"
+  },
+  "extDescription": {
+    "message": "AI-alapú YouTube és Shorts feliratfordítás, kereshető átirat és valós idejű szinkronhang.",
+    "description": "Kiegészítő leírása"
+  }
+}

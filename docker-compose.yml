@@ -1,0 +1,26 @@
+services:
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    ports:
+      - "5000:5000"
+    environment:
+      - LT_LOAD_ONLY=en,hu,de,fr,es
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
+  piper:
+    image: rhasspy/wyoming-piper:latest
+    ports:
+      - "5002:10200"
+    command: --voice hu_HU-anna-medium
+    restart: unless-stopped
+
+volumes:
+  ollama_data:

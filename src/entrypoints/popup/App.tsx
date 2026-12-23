@@ -1,7 +1,20 @@
+import { useEffect } from 'react';
 import { browser } from 'wxt/browser';
 import { useTranslation } from 'react-i18next';
 import { Languages, Volume2, Subtitles, FileText, Settings } from 'lucide-react';
 import { useExtensionStore } from '@/stores/useExtensionStore';
+
+async function sendToActiveTab(message: { type: string; payload?: Record<string, unknown> }) {
+  try {
+    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id) {
+      return await browser.tabs.sendMessage(tab.id, message);
+    }
+  } catch {
+    // Active tab may not be YouTube
+  }
+  return null;
+}
 
 export default function App() {
   const { t } = useTranslation();
@@ -13,6 +26,20 @@ export default function App() {
     setDubbingEnabled,
     updateSettings,
   } = useExtensionStore();
+
+  useEffect(() => {
+    void sendToActiveTab({ type: 'GET_STATE' }).then((res: unknown) => {
+      const data = res as {
+        subtitlesEnabled?: boolean;
+        dubbingEnabled?: boolean;
+        settings?: Partial<typeof settings>;
+      } | null;
+      if (!data) return;
+      if (typeof data.subtitlesEnabled === 'boolean') setSubtitlesEnabled(data.subtitlesEnabled);
+      if (typeof data.dubbingEnabled === 'boolean') setDubbingEnabled(data.dubbingEnabled);
+      if (data.settings) updateSettings(data.settings);
+    });
+  }, [setDubbingEnabled, setSubtitlesEnabled, updateSettings]);
 
   return (
     <div className="p-4 space-y-4 bg-[#111214] text-gray-100">
@@ -39,7 +66,11 @@ export default function App() {
           <input
             type="checkbox"
             checked={subtitlesEnabled}
-            onChange={(e) => setSubtitlesEnabled(e.target.checked)}
+            onChange={(e) => {
+              const enabled = e.target.checked;
+              setSubtitlesEnabled(enabled);
+              void sendToActiveTab({ type: 'SET_SUBTITLES_ENABLED', payload: { enabled } });
+            }}
             className="accent-[#e53935] w-4 h-4"
           />
         </div>
@@ -52,7 +83,11 @@ export default function App() {
           <input
             type="checkbox"
             checked={dubbingEnabled}
-            onChange={(e) => setDubbingEnabled(e.target.checked)}
+            onChange={(e) => {
+              const enabled = e.target.checked;
+              setDubbingEnabled(enabled);
+              void sendToActiveTab({ type: 'SET_DUBBING_ENABLED', payload: { enabled } });
+            }}
             className="accent-[#e53935] w-4 h-4"
           />
         </div>
@@ -64,7 +99,11 @@ export default function App() {
           </label>
           <select
             value={settings.targetLanguage}
-            onChange={(e) => updateSettings({ targetLanguage: e.target.value })}
+            onChange={(e) => {
+              const targetLanguage = e.target.value;
+              updateSettings({ targetLanguage });
+              void sendToActiveTab({ type: 'UPDATE_SETTINGS', payload: { targetLanguage } });
+            }}
             className="w-full bg-[#111214] border border-[#2e323a] rounded-lg px-2.5 py-1.5 text-sm"
           >
             <option value="hu">Magyar (hu)</option>
@@ -87,7 +126,11 @@ export default function App() {
             min={0}
             max={100}
             value={settings.originalVolume}
-            onChange={(e) => updateSettings({ originalVolume: Number(e.target.value) })}
+            onChange={(e) => {
+              const originalVolume = Number(e.target.value);
+              updateSettings({ originalVolume });
+              void sendToActiveTab({ type: 'UPDATE_SETTINGS', payload: { originalVolume } });
+            }}
             className="w-full accent-[#e53935]"
           />
         </div>
